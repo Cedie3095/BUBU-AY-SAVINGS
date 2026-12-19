@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'self' blob: data:; child-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pondo — Community Savings</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='64' height='64' rx='15' fill='%23111214'/%3E%3Cpath d='M32 20.5C25.4 20.8 20.6 16.6 19.6 9.8 26.2 9.6 31 13.8 32 20.5Z' fill='%23fff'/%3E%3Cpath d='M32 18.6C32.4 11.6 37.4 7.4 44.6 7.6 44.4 14.6 39.2 18.8 32 18.6Z' fill='%238f8afc'/%3E%3Cpath d='M32 27V18' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='41' r='14' fill='%23fff'/%3E%3Ccircle cx='32' cy='41' r='9' fill='none' stroke='%23111214' stroke-width='2.2'/%3E%3Cpath d='M28.6 46V36h4.2a3.3 3.3 0 0 1 0 6.6h-4.2' fill='none' stroke='%23111214' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -763,6 +764,30 @@
   p.empty::before,td.empty::before{content:'';display:block;width:40px;height:40px;margin:0 auto 10px;background:var(--line-2);-webkit-mask:var(--empty-ic) center/contain no-repeat;mask:var(--empty-ic) center/contain no-repeat}
   .empty{--empty-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 28 12 12h24l6 16v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2Z'/%3E%3Cpath d='M6 28h10l2 5h12l2-5h10'/%3E%3Cpath d='M24 4v4M14 6l2 3M34 6l-2 3'/%3E%3C/svg%3E")}
   @media print{p.empty::before,td.empty::before{display:none}}
+  /* first-run setup & demo banner */
+  .setup-box{max-width:380px}
+  .su-step{font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+  .su-fields{text-align:left;margin-top:18px;display:grid;gap:6px}
+  .su-fields label{font-size:.78rem;font-weight:500;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+  .su-fields label span{color:var(--muted);font-weight:400}
+  .setup-box .su-fields input{margin:0;height:46px;font-size:1.2rem;letter-spacing:6px;text-align:center}
+  .lock-box input::placeholder{color:var(--line-2);opacity:1}
+  .su-meter{height:18px;margin:8px 0 10px;font-size:.76rem;color:var(--muted);text-align:left;display:flex;align-items:center;gap:8px}
+  .su-meter i{flex:1;height:4px;border-radius:4px;background:var(--seg);position:relative;overflow:hidden}
+  .su-meter i::after{content:'';position:absolute;inset:0;width:var(--w,0%);background:var(--c,var(--muted));border-radius:4px;transition:width .3s var(--ease-out),background .3s}
+  .setup-box #su-create{height:46px;border-radius:12px;font-size:.95rem}
+  #su-err{color:var(--red);margin:8px 0 0}
+  #su-err:empty{margin:0}
+  .su-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.75rem;margin:16px 0 12px}
+  .su-or::before,.su-or::after{content:'';flex:1;height:1px;background:var(--line)}
+  .su-alt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .su-alt .btn-ghost{justify-content:center;height:42px;border-radius:11px}
+  .su-alt .i{margin-right:6px}
+  .setup-box.protect .su-or,.setup-box.protect .su-alt{display:none}
+  .demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:10px 14px;border-radius:10px;border:1px dashed var(--amber);background:var(--amber-soft,rgba(214,140,0,.1));font-size:.84rem;color:var(--ink-2)}
+  .demo-bar strong{color:var(--ink)}
+  .demo-bar .btn-sm{margin-left:auto}
+  @media print{.demo-bar{display:none}}
 </style>
 <style id="page-size"></style>
 </head>
@@ -809,6 +834,31 @@
       <p class="note"><a href="#" onclick="event.preventDefault();UI.forgotPin()">Forgot PIN?</a></p>
       <p class="lock-foot"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6Z"/></svg>Your records stay on this device. Nothing is sent online.</p>
     </div>
+  </section>
+</div>
+<div id="setup" class="lock hidden" role="dialog" aria-labelledby="su-title">
+  <section class="lock-art" aria-hidden="true">
+    <div class="la-brand"><span class="brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#111214"/><path d="M32 20.5C25.4 20.8 20.6 16.6 19.6 9.8 26.2 9.6 31 13.8 32 20.5Z" fill="#fff"/><path d="M32 18.6C32.4 11.6 37.4 7.4 44.6 7.6 44.4 14.6 39.2 18.8 32 18.6Z" fill="#8f8afc"/><path d="M32 27V18" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="41" r="14" fill="#fff"/><circle cx="32" cy="41" r="9" fill="none" stroke="#111214" stroke-width="2.2"/><path d="M28.6 46V36h4.2a3.3 3.3 0 0 1 0 6.6h-4.2" fill="none" stroke="#111214" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Pondo</span></div>
+    <div class="la-ill" id="setup-ill"></div>
+    <div class="la-copy"><h3>Every peso, accounted for.</h3>
+      <ul><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Encrypted on this device with your PIN</li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg>Every entry balanced, numbered and receipted</li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo proof for where the money is</li></ul></div>
+  </section>
+  <section class="lock-side">
+    <form class="lock-box setup-box" id="setup-box" onsubmit="event.preventDefault();UI.setupCreate()" autocomplete="off">
+      <span class="brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#111214"/><path d="M32 20.5C25.4 20.8 20.6 16.6 19.6 9.8 26.2 9.6 31 13.8 32 20.5Z" fill="#fff"/><path d="M32 18.6C32.4 11.6 37.4 7.4 44.6 7.6 44.4 14.6 39.2 18.8 32 18.6Z" fill="#8f8afc"/><path d="M32 27V18" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="41" r="14" fill="#fff"/><circle cx="32" cy="41" r="9" fill="none" stroke="#111214" stroke-width="2.2"/><path d="M28.6 46V36h4.2a3.3 3.3 0 0 1 0 6.6h-4.2" fill="none" stroke="#111214" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <p class="su-step" id="su-step">First-time setup</p>
+      <h2 id="su-title">Set up Pondo on this device</h2>
+      <p class="desc" id="su-desc">Create an admin PIN. Your group's records will be encrypted with it, so only someone with the PIN can open them.</p>
+      <div class="su-fields"><label for="su-1">New PIN <span>6 digits or more is safest</span></label><input id="su-1" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" placeholder="••••••">
+      <label for="su-2">Type it again</label><input id="su-2" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" placeholder="••••••"></div>
+      <div class="su-meter" id="su-meter" aria-live="polite"></div>
+      <button class="btn-primary" id="su-create" type="submit" style="width:100%">Create PIN and start</button>
+      <p class="note" id="su-err" role="alert"></p>
+      <div class="su-or" id="su-or"><span>or</span></div>
+      <div class="su-alt" id="su-alt"><button type="button" class="btn-ghost" onclick="UI.setupRestore()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Restore a backup</button><button type="button" class="btn-ghost" onclick="UI.setupDemo()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9Z"/></svg>Try the demo</button></div>
+      <input type="file" id="su-file" accept=".json,application/json" hidden onchange="UI.setupRestoreFile(event)">
+      <p class="lock-foot"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6Z"/></svg><span>There is no PIN recovery. If you forget it, only a downloaded backup can bring the records back.</span></p>
+    </form>
   </section>
 </div>
 <div id="present" class="present hidden" role="dialog" aria-label="Presentation">
@@ -1024,7 +1074,7 @@ function save(){
     }).catch(e=>{ console.error(e); toast('Could not save (encryption failed). Download a backup now.','err'); });
   }
   const since=S.txns.length-(S.lastBackupTxns||0);
-  if(since>=20&&backupNagged<since-10){ backupNagged=since; toast(`${since} entries since the last backup. Download one (Settings → Download backup).`,'warn'); }
+  if(!S.demo&&since>=20&&backupNagged<since-10){ backupNagged=since; toast(`${since} entries since the last backup. Download one (Settings → Download backup).`,'warn'); }
 }
 /* Lockout survives reloads: 5 wrong PINs → 15 minutes */
 function lockoutState(){ try{ return JSON.parse(localStorage.getItem(LOCKOUT_KEY))||{fails:0,until:0}; }catch(e){ return {fails:0,until:0}; } }
@@ -1859,14 +1909,15 @@ function enterMotion(root){
   });
 }
 function render(scrollTop){
-  if(!S) return;
+  if(!S||SETUP_MODE) return;
   const c=compute(S);
   renderNav(c);
   $('#page-title').textContent=PAGES[PAGE].title;
   $('#page-sub').textContent=PAGES[PAGE].sub;
   document.title=PAGES[PAGE].title+' · '+S.settings.groupName+' — Pondo';
   const html=VIEWS[PAGE](c);
-  const pg=$('#page'); pg.innerHTML=`<div class="page${scrollTop?' enter':''}">${html}</div>`;
+  const demo=S.demo?`<div class="demo-bar" role="note"><span><strong>Demo records.</strong> Made-up members and figures for practice. Nothing here is real or protected.</span><button class="btn-primary btn-sm" onclick="UI.startForReal()">Start for real</button></div>`:'';
+  const pg=$('#page'); pg.innerHTML=`<div class="page${scrollTop?' enter':''}">${demo}${html}</div>`;
   if(scrollTop){ const h=$('#page-title'); h.classList.remove('enter'); void h.offsetWidth; h.classList.add('enter'); enterMotion(pg); }
   renderLive(c);
   cleanIcons(pg); hydrateFiles(pg);
@@ -1955,7 +2006,7 @@ function dashAlerts(c){
   const mo=monthsBetween(S.cycle.start,td);
   if(mo>=12) a.push({lvl:'amber',msg:`12 months have passed — the <strong>year-end share-out</strong> is due.`,go:`UI.go('distributions')`});
   else if(mo>=6&&!S.cycle.midYearDone) a.push({lvl:'amber',msg:`6 months in — the <strong>mid-year distribution</strong> is due.`,go:`UI.go('distributions')`});
-  if(S.txns.length&&(!S.lastBackup||daysBetween(S.lastBackup.slice(0,10),td)>7)) a.push({lvl:'amber',msg:S.lastBackup?`Last backup was ${fmtDate(S.lastBackup.slice(0,10))}. Download a fresh one.`:'No backup yet. Data lives only in this browser — download a backup.',go:'UI.exportData()',label:'Back up'});
+  if(!S.demo&&S.txns.length&&(!S.lastBackup||daysBetween(S.lastBackup.slice(0,10),td)>7)) a.push({lvl:'amber',msg:S.lastBackup?`Last backup was ${fmtDate(S.lastBackup.slice(0,10))}. Download a fresh one.`:'No backup yet. Data lives only in this browser — download a backup.',go:'UI.exportData()',label:'Back up'});
   if(S.txns.length){ const cs=countStatus();
     if(!cs.last) a.push({lvl:'amber',msg:'The money has never been counted. Count every account and add photos so members can see where the money is.',go:"UI.go('money')",label:'Count'});
     else{ if(cs.late>0) a.push({lvl:cs.late>7?'red':'amber',msg:`Money count is ${cs.late} day${cs.late>1?'s':''} overdue (last count ${fmtDate(cs.last.date)}).`,go:'UI.countModal()',label:'Count'});
@@ -2535,7 +2586,7 @@ const UI={
       if(st<d.cycle.start) d.members.forEach(m=>{ if(m.joinDate===d.cycle.start) m.joinDate=st; });
       d.cycle.name=nm; d.cycle.start=st; audit(d,`Cycle set to ${nm} starting ${st}`); },'Cycle saved.');
   },
-  pinModal(){
+  pinModal(after){
     const has=!!ENC_KEY;
     openModal({title:has?'Change Admin PIN':'Set Admin PIN',sub:'4–12 digits. Your data on this device will be encrypted with it.',
       body:`<div class="form-grid">${has?'<div class="field full"><label>Current PIN</label><input id="pn-old" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></div>':''}
@@ -2546,12 +2597,12 @@ const UI={
         const p=val('pn-1'); if(!/^\d{4,12}$/.test(p)) return toast('PIN must be 4–12 digits.','err'); if(p!==val('pn-2')) return toast('PINs do not match.','err');
         const oldKey=ENC_KEY, oldSalt=ENC_SALT;
         try{ await setPin(p); }catch(e){ ENC_KEY=oldKey; ENC_SALT=oldSalt; return toast('This browser cannot encrypt (needs a modern browser).','err'); }
-        if(mutate(d=>audit(d,has?'Admin PIN changed':'Admin PIN set — data encrypted'),has?'PIN changed.':'PIN set. Data on this device is now encrypted.')){ closeModal(); resetIdle(); await reencryptFiles(oldKey); }
+        if(mutate(d=>audit(d,has?'Admin PIN changed':'Admin PIN set — data encrypted'),has?'PIN changed.':'PIN set. Data on this device is now encrypted.')){ closeModal(); resetIdle(); await reencryptFiles(oldKey); if(typeof after==='function') await after(); }
         else { ENC_KEY=oldKey; ENC_SALT=oldSalt; }
       }}]});
   },
   removePin(){
-    openModal({title:'Remove PIN',sub:'Data will be stored unencrypted on this device',body:`<div class="field"><label>Current PIN</label><input id="pn-old" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></div>`,
+    openModal({title:'Remove PIN',sub:'Records will be stored unencrypted. Next time Pondo opens, it will ask you to create a PIN again.',body:`<div class="field"><label>Current PIN</label><input id="pn-old" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></div>`,
       actions:[{label:'Cancel',onClick:closeModal},{label:'Remove',cls:'btn-danger',onClick:async()=>{
         if(!(await pinMatches(val('pn-old')))) return toast('Wrong PIN.','err');
         const k=ENC_KEY, s=ENC_SALT; ENC_KEY=null; ENC_SALT=null;
@@ -2604,7 +2655,9 @@ const UI={
         <div class="callout err">This erases the encrypted data on this device. Type <strong>ERASE</strong> to confirm.</div><div class="field" style="margin-top:12px"><input id="fp-confirm" placeholder="ERASE"></div>`,
       actions:[{label:'Back',onClick:()=>{ closeModal(); showLock(); }},{label:'Erase & start over',cls:'btn-danger',onClick:()=>{
         if(val('fp-confirm')!=='ERASE') return toast('Type ERASE to confirm.','err');
-        wipeStorage(); closeModal(); S=newState(); LOCKED=null; save(); UI.go('settings'); toast('Device erased. Restore your backup below.','warn');
+        wipeStorage(); closeModal(); LOCKED=null; S=null;
+        if(needsSetup(null)){ showSetup('new'); toast('Device erased. Create a new PIN, then restore your backup.','warn'); }
+        else { S=newState(); save(); UI.go('settings'); toast('Device erased. Restore your backup below.','warn'); }
       }}]});
   },
 
@@ -2651,7 +2704,10 @@ const UI={
           :`<div class="callout">${icon('shield')} Fingerprint <strong>${shortSeal(h)}</strong> matches: the books in this file are exactly as they were when it was made${seal.at?' ('+fmtDate(seal.at.slice(0,10))+')':''}.</div>`; }
       const nf=files?Object.keys(files).length:0;
       openModal({title:'Restore backup?',sub:esc(label)+(nf?` · ${nf} proof file${nf>1?'s':''}`:''),body:`${sealHtml}<div class="callout warn">This replaces ALL data currently on this device.</div>`,
-        actions:[{label:'Cancel',onClick:closeModal},{label:'Replace & restore',cls:'btn-danger',onClick:async()=>{ S=next; audit(S,'Restored from backup: '+file.name+(tampered?' (WARNING: fingerprint did not match)':'')); save(); if(files) await importFiles(files); closeModal(); render(true); toast('Backup restored.'); }}]});
+        actions:[{label:'Cancel',onClick:closeModal},{label:'Replace & restore',cls:'btn-danger',onClick:async()=>{
+          const go=async()=>{ S=next; audit(S,'Restored from backup: '+file.name+(tampered?' (WARNING: fingerprint did not match)':'')); save(); if(files) await importFiles(files); closeModal(); render(true); toast('Backup restored.'); };
+          if(needsSetup(next)){ closeModal(); toast('Create an admin PIN first: restored records are always kept encrypted.','warn'); return UI.pinModal(go); }
+          await go(); }}]});
     };
     reader.readAsText(file);
   },
@@ -4045,6 +4101,7 @@ function buildDemo({money=true}={}){
   opRecordCheck(d,{date:t,by:'Treasurer and auditor',items:d.accounts.map(a=>({acct:a.id,actual:B[a.id]||0}))});
   }
   syncLoanStatus(d);
+  d.demo=true;
   audit(d,'Loaded demo data');
   return d;
 }
@@ -4111,8 +4168,8 @@ function setupLockScreen(){
     if(navigator.vibrate) navigator.vibrate(8);
   });
 }
-function lockShake(){
-  const box=$('#lock-box'); if(!box) return;
+function lockShake(sel='#lock-box'){
+  const box=$(sel); if(!box) return;
   box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
   if(navigator.vibrate) navigator.vibrate([40,40,40]);
 }
@@ -4131,7 +4188,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#modal-root').i
 window.addEventListener('storage',async e=>{
   if(e.key!==STORE_KEY||!S) return;
   const raw=e.newValue;
-  if(!raw){ S=newState(); ENC_KEY=null; render(); return toast('Data was erased in another tab.','warn'); }
+  if(!raw){ ENC_KEY=null; S=null; if(needsSetup(null)) return showSetup('new'); S=newState(); render(); return toast('Data was erased in another tab.','warn'); }
   try{
     if(raw.startsWith(ENC_PREFIX)){
       if(!ENC_KEY) throw new Error('locked');
@@ -4141,9 +4198,101 @@ window.addEventListener('storage',async e=>{
   }catch(err){ LOCKED={mode:'enc2',raw}; S=null; ENC_KEY=null; $('#page').innerHTML=''; showLock(); } // PIN changed elsewhere
 });
 
+/* ---------------- first-run setup ----------------
+   Real records are never kept on a device without a PIN: a new device starts with
+   "create a PIN" (or the demo, which is marked as made-up data), and records found
+   unencrypted must be given a PIN before anything is shown.
+   The automated tests set sessionStorage.pondo_test to skip this screen; anyone able
+   to set that can already read unencrypted browser storage, so it opens nothing new. */
+const TEST_MODE=(()=>{ try{ return sessionStorage.getItem('pondo_test')==='1'; }catch(e){ return false; } })();
+let SETUP_MODE=null;
+function needsSetup(s){ return !TEST_MODE&&!ENC_KEY&&!(s&&s.demo); }
+function pinWeak(p){
+  if(/^(\d)\1+$/.test(p)) return true;                                   // 111111
+  if('01234567890123'.includes(p)||'98765432109876'.includes(p)) return true; // 123456, 654321
+  if(/^(\d{2})\1+$/.test(p)||/^(\d{3})\1+$/.test(p)) return true;        // 121212, 123123
+  return false;
+}
+function pinMeter(){
+  const p=$('#su-1').value, m=$('#su-meter'); if(!p){ m.innerHTML=''; return; }
+  let w,c,t;
+  if(!/^\d+$/.test(p)){ w=20; c='var(--red)'; t='Digits only'; }
+  else if(pinWeak(p)){ w=25; c='var(--red)'; t='Easy to guess'; }
+  else if(p.length<6){ w=40; c='var(--amber)'; t=`${6-p.length} more digit${6-p.length>1?'s':''}`; }
+  else if(p.length<8){ w=72; c='var(--green)'; t='Good'; }
+  else { w=100; c='var(--green)'; t='Strong'; }
+  m.innerHTML=`<i style="--w:${w}%;--c:${c}"></i><span>${t}</span>`;
+}
+function showSetup(mode){
+  SETUP_MODE=mode; if($('#modal-root').innerHTML) closeModal(); $('#page').innerHTML='';
+  const protect=mode==='protect';
+  $('#setup-box').classList.toggle('protect',protect);
+  $('#su-step').textContent=protect?'Protect your records':'First-time setup';
+  $('#su-title').textContent=protect?'Your records need a PIN':'Set up Pondo on this device';
+  $('#su-desc').textContent=protect
+    ?`The records on this device (${S.members.length} member${S.members.length===1?'':'s'}, ${S.txns.length} entr${S.txns.length===1?'y':'ies'}) are not protected. Create an admin PIN to encrypt them before you continue.`
+    :"Create an admin PIN. Your group's records will be encrypted with it, so only someone with the PIN can open them.";
+  $('#su-create').textContent=protect?'Create PIN and protect':'Create PIN and start';
+  ['su-1','su-2'].forEach(id=>{ $('#'+id).value=''; }); $('#su-err').textContent=''; $('#su-meter').innerHTML='';
+  const ill=$('#setup-ill'); if(ill&&!ill.firstChild) ill.innerHTML=lockArt();
+  $('#setup').classList.remove('hidden'); setTimeout(()=>$('#su-1').focus(),60);
+}
+function hideSetup(){ $('#setup').classList.add('hidden'); SETUP_MODE=null; }
+function setupPin(){
+  const p=$('#su-1').value, q=$('#su-2').value, e=$('#su-err');
+  const fail=msg=>{ e.textContent=msg; lockShake('#setup-box'); return null; };
+  if(!/^\d+$/.test(p)) return fail('Enter a PIN of digits only.');
+  if(p.length<6) return fail('Use at least 6 digits.');
+  if(pinWeak(p)) return fail('That PIN is easy to guess (repeated or in order). Choose another.');
+  if(p!==q) return fail('The two PINs do not match.');
+  e.textContent=''; return p;
+}
+async function setupApplyPin(p){
+  try{ await setPin(p); return true; }
+  catch(e){ $('#su-err').textContent='This browser cannot encrypt. Use an up-to-date Chrome, Safari, Edge or Firefox.'; return false; }
+}
+Object.assign(UI,{
+  async setupCreate(){
+    const p=setupPin(); if(!p) return;
+    const btn=$('#su-create'); btn.disabled=true;
+    const ok=await setupApplyPin(p); btn.disabled=false; if(!ok) return;
+    const protect=SETUP_MODE==='protect'&&S;
+    if(!protect) S=newState();
+    audit(S,protect?'Admin PIN set: existing records encrypted':'Device set up with an admin PIN');
+    save(); if(protect) await reencryptFiles(null);
+    hideSetup(); setLockout(null); render(true); resetIdle();
+    toast(protect?'Your records are now encrypted with your PIN.':'PIN created. Records on this device are encrypted.');
+  },
+  setupRestore(){ if(setupPin()) $('#su-file').click(); },
+  async setupRestoreFile(ev){
+    if(!ev.target.files[0]) return;
+    const p=setupPin(); if(!p){ ev.target.value=''; return; }
+    if(!await setupApplyPin(p)){ ev.target.value=''; return; }
+    S=newState(); audit(S,'Device set up with an admin PIN'); save();
+    hideSetup(); render(true); resetIdle();
+    UI.importData(ev);
+  },
+  setupDemo(){
+    S=buildDemo(); save(); hideSetup(); PAGE='dashboard'; render(true); resetIdle();
+    toast('Demo loaded. Tap "Start for real" when you are ready.');
+  },
+  startForReal(){
+    openModal({title:'Start for real?',sub:'Leave the demo and set up your group',
+      body:'<p style="font-size:.88rem">This deletes the made-up demo records on this device. Next you create your admin PIN, then add your members or restore a backup.</p>',
+      actions:[{label:'Stay in demo',onClick:closeModal},{label:'Delete demo and set up',cls:'btn-primary',onClick:()=>{
+        wipeStorage(); closeModal(); S=null; PAGE='dashboard';
+        if(needsSetup(null)) showSetup('new'); else { S=newState(); save(); render(true); }
+      }}]});
+  },
+});
+$('#su-1').addEventListener('input',pinMeter);
+
 /* ---------------- init ---------------- */
 S=readStored();
-if(S){ render(); resetIdle(); }
+if(S){
+  if(needsSetup(S)){ if(S.members.length||S.txns.length) showSetup('protect'); else { S=null; showSetup('new'); } }
+  else { render(); resetIdle(); }
+}
 else{
   showLock();
   if(LOCKED.mode==='corrupt') $('#lock-err').textContent='Saved data is damaged. Use "Forgot PIN?" to start over and restore a backup.';

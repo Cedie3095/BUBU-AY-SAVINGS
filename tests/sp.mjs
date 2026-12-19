@@ -1,5 +1,6 @@
 import yearRun from './year.mjs';
 export default async function run(page,ui){
+  await page.evaluate(()=>sessionStorage.setItem('pondo_test','1')); await page.reload(); await page.waitForTimeout(300); // skip first-run setup
   const y=await yearRun(page,ui);
   const errs=[]; page.on('pageerror',e=>errs.push(String(e)));
   await page.emulateMedia({media:'screen'}); await page.setViewportSize({width:1366,height:900});

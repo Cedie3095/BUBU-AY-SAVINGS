@@ -2,6 +2,7 @@
 // monthly review, translated pages, backup fingerprint, photo encryption with a PIN, reminders, proof report.
 import fs from 'fs';
 export default async function run(page){
+  await page.evaluate(()=>sessionStorage.setItem('pondo_test','1')); await page.reload(); await page.waitForTimeout(300); // skip first-run setup
   const errs=[], fails=[], log={}; const ok=(c,m)=>{ if(!c) fails.push(m); };
   page.on('pageerror',e=>errs.push(String(e)));
   await page.setViewportSize({width:1366,height:900}); await page.emulateMedia({reducedMotion:'reduce'});

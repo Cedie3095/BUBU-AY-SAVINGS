@@ -1,4 +1,5 @@
 export default async function run(page){
+  await page.evaluate(()=>sessionStorage.setItem('pondo_test','1')); await page.reload(); await page.waitForTimeout(300); // skip first-run setup
   const log=[]; const errs=[];
   page.on('pageerror',e=>errs.push('pageerror: '+e.message));
   page.on('console',m=>{ if(m.type()==='error') errs.push('console: '+m.text()); });

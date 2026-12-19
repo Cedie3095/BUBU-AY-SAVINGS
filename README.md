@@ -4,13 +4,15 @@ A single-file, offline-first savings and loan management system for informal gro
 
 ## Quick start
 1. Double-click `index.html` — opens in any browser
-2. **Settings → Set admin PIN** (locks the app on this device)
-3. **Settings → Load demo data** to explore safely
-4. Add members, record contributions, issue loans
-5. **Money → Add account** for each bank or e-wallet that holds group money (the Cash box is already there)
-6. **After every meeting: Settings → Download backup**, and keep a copy off this device (for example, email it to a second officer). On a phone it opens the share menu.
+2. Create your admin PIN on the setup screen (or try the demo first)
+3. Add members, record contributions, issue loans
+4. **Money → Add account** for each bank or e-wallet that holds group money (the Cash box is already there)
+5. **After every meeting: Settings → Download backup**, and keep a copy off this device (for example, email it to a second officer). On a phone it opens the share menu.
 
 ## Security & privacy
+- **PIN required before real records:** a new device opens to a setup screen. You create an admin PIN (at least 6 digits; repeated or in-order PINs like 111111 or 123456 are refused), restore a backup, or try the demo. Records found on a device without a PIN are hidden until a PIN is created. Restoring a backup always needs a PIN first.
+- **Demo mode:** the demo needs no PIN because its members and figures are made up. A banner says so on every page; **Start for real** deletes the demo and goes to setup.
+- **No outside connections:** a Content Security Policy built into the app blocks it from sending anything to other websites (only Google Fonts may load). Even if harmful text got into a name or note, the records could not be sent anywhere.
 - **Encryption at rest:** once a PIN is set, the data saved on this device is encrypted with AES-256-GCM, using a key derived from the PIN (PBKDF2-SHA256, 310,000 rounds, random salt). The PIN itself is never stored.
 - **Auto-lock:** the app locks after inactivity (default 10 min) and clears the decrypted data from memory.
 - **Wrong-PIN lockout:** 5 wrong PINs give a 15-minute lockout, which survives a page reload.

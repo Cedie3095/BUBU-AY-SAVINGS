@@ -47,7 +47,7 @@ export default async function run(page) {
 
   // Screenshots of the real app with demo data
   await page.goto(APP); await page.waitForTimeout(600);
-  await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('pondo_v3'); });
+  await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('pondo_v3'); sessionStorage.setItem('pondo_test', '1'); });
   await page.reload(); await page.waitForTimeout(800);
   await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; UI.loadDemo(); });
   await page.setViewportSize({ width: 1280, height: 800 });

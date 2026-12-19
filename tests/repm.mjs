@@ -1,4 +1,5 @@
 export default async function run(page){
+  await page.evaluate(()=>sessionStorage.setItem('pondo_test','1')); await page.reload(); await page.waitForTimeout(300); // skip first-run setup
   await page.evaluate(()=>{ localStorage.clear(); }); await page.reload(); await page.waitForTimeout(300);
   await page.evaluate(()=>UI.loadDemo()); await page.waitForTimeout(300);
   await page.setViewportSize({width:390,height:844});
