@@ -1,0 +1,32 @@
+// Lock screen keypad, wrong-PIN feedback, welcome card, logo, landing-page link.
+import { pathToFileURL } from 'url';
+import path from 'path';
+export default async (page) => {
+  const fails = [];
+  const ok = (c, m) => { if (!c) fails.push(m); };
+  await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('pondo_v3'); }); await page.reload(); await page.waitForTimeout(800);
+  ok(await page.locator('.welcome .welcome-art svg').count() === 1, 'welcome card has its illustration');
+  ok(await page.locator('.sidebar .brand-mark svg').count() === 1, 'sidebar shows the logo');
+  ok((await page.getAttribute('link[rel=icon]', 'href')).startsWith('data:image/svg+xml'), 'favicon is the logo');
+  ok(await page.locator('link[rel=manifest]').count() === 0, 'no manifest link on file:// (avoids a console error)');
+  await page.evaluate(() => UI.go('settings')); await page.getByText('Set admin PIN').click();
+  await page.fill('#pn-1', '2468'); await page.fill('#pn-2', '2468');
+  await page.locator('.modal-foot button', { hasText: 'Save PIN' }).click(); await page.waitForTimeout(2000);
+  await page.evaluate(() => UI.lock()); await page.waitForTimeout(400);
+  ok(await page.locator('#lock-ill svg').count() === 1, 'lock screen illustration drawn');
+  for (const k of ['1', '2', '9', 'del', '3']) await page.click(`.key[data-k="${k}"]`);
+  ok(await page.inputValue('#lock-pin') === '123', 'keypad types and deletes digits');
+  await page.click('#lock-btn'); await page.waitForTimeout(1500);
+  ok(/Wrong PIN/.test(await page.innerText('#lock-err')), 'wrong PIN message');
+  ok(await page.evaluate(() => document.querySelector('#lock-box').classList.contains('shake')), 'lock box shakes on a wrong PIN');
+  ok(await page.inputValue('#lock-pin') === '', 'PIN cleared after a wrong try');
+  for (const k of ['2', '4', '6', '8']) await page.click(`.key[data-k="${k}"]`);
+  await page.click('#lock-btn'); await page.waitForTimeout(2000);
+  ok(await page.evaluate(() => document.querySelector('#lock').classList.contains('hidden')), 'unlocks with the keypad');
+  const pg = await page.evaluate(() => { S = buildDemo(); return groupPageHTML(); });
+  ok(pg.includes('<span class="mark"><svg') && pg.includes('rel="icon"'), 'group page carries the logo and favicon');
+  await page.goto(pathToFileURL(path.join(process.cwd(), '..', '..', 'landing.html')).href); await page.waitForTimeout(600);
+  ok(await page.getAttribute('[data-app]', 'href') === 'index.html', 'landing page opens the local app');
+  ok(await page.evaluate(() => document.documentElement.classList.contains('js')), 'landing script ran');
+  return { fails };
+};

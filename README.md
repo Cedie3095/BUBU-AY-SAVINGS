@@ -84,6 +84,9 @@ Mercury-style foundation:
 - **Look:** neutral surfaces, Source Serif headlines, Inter text, IBM Plex Mono figures, and Stripe-style tables with hairline dividers.
 - **One accent:** indigo, kept to well under 5% of the screen. It appears only on the live dot, the active page, focus rings and links. Primary buttons are ink-black. Green, red and amber are used only for meaning (paid, overdue, warning).
 - **Live pulse:** the "Live" status in the header shows total savings, whether the books balance, and the time. It flashes when the figures change, and turns red if the books don't balance.
+- **Logo:** a coin marked P with a two-leaf sprout (savings that grow), on an ink tile, with one indigo leaf. It is used for the app, the favicon, the home-screen icon and the group and member pages. The files are in `assets/`.
+- **Lock screen:** an illustrated panel (coin stacks rising through the year) beside the PIN card, with an on-screen keypad (on phones, the keypad replaces the phone keyboard). A wrong PIN shakes the card and vibrates the phone.
+- **Illustrations:** the welcome card for a new group, and a small empty-tray picture wherever a list is empty.
 - **Icons:** one set of thin line icons in the navigation and header buttons (some shapes follow Lucide, ISC licence).
 - **Motion (Linear-style):** pages ease in when you change page (not on every save): the top figures count up to their exact value, chart lines draw in and bars grow. Cards lift slightly on hover. Pop-ups and notices pop in quickly. All motion stops if the device asks for reduced motion.
 - **Texture:** a 3% grain overlay, which is not printed.
@@ -92,10 +95,21 @@ Mercury-style foundation:
 - **Charts:** colors are checked for color-blind separation in both modes.
 
 ## Files
-- `index.html` — Full application (one file)
+- `index.html` — Full application (one file). Open it directly; it needs nothing else.
+- `landing.html`: the website's home page (features, proof of funds, how it works, safety, FAQ). Opened from the folder, its "Open the app" button opens `index.html`.
+- `assets/`: logo, app icons, the social-preview picture (`og.png`) and the screenshots used on the landing page. Rebuild them after a design change with `node <browser-automation>/browser.mjs "file:///<full path>/index.html" --script tools/make-assets.mjs`.
+- `tools/build-site.sh`: puts the website together in `_site/`: the landing page at the top, the app at `/app/`.
+- `.github/workflows/pages.yml`: publishes the website on GitHub Pages every time changes are pushed to GitHub.
 - `manifest.json`, `sw.js`: let the app be installed and work offline when it is served from a website (http/https). They do nothing when you open `index.html` directly.
-- `pledge.pdf`: a sample printout of the Group Report
+- `pledge.pdf`: a printout of the Loans page. It is kept out of version history and the website, because it may contain real names.
 - `tests/`: automated checks. Run `node tests/run.mjs` (all), or name the ones you want, for example `node tests/run.mjs evidence scale`. The browser checks use the browser-automation runner; set `PONDO_BROWSER` to its path if it lives elsewhere. Output goes to `tests/out/` (not saved in version history).
 
 ## Version history
 The folder is a git repository. After each change: `git add -A` then `git commit -m "what changed"`. To see older versions: `git log`. This keeps the app's code safe, not the group's data: backups are still the only copy of the records.
+
+## Website (going live)
+- **What goes online:** the landing page and the app itself. **No group records go online.** Anyone who opens the website gets an empty app in their own browser. Each device keeps its own records, so use one device as the official book and move between devices with a backup.
+- **Address:** on GitHub Pages it looks like `https://<username>.github.io/pondo/` (landing page) and `.../pondo/app/` (the app). Treasurers can install the app on their phone from there (browser menu → Add to Home screen / Install app). It then works offline.
+- **Updating:** change the files, commit, and `git push`. The website updates by itself in about a minute (see the Actions tab on GitHub).
+- **Moving to the website:** the website is a different place from the file on your computer, so its app starts empty. Download a backup from the old copy and restore it in the website copy.
+- **Not published:** the Group page and member pages. Share those by message as before. The group page file can be uploaded separately if you want it public.

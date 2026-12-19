@@ -10,7 +10,7 @@ export default async function run(page){
   // a real photo (64x48 PNG drawn in the page) for the file inputs
   const png=Buffer.from(await page.evaluate(()=>{ const c=document.createElement('canvas'); c.width=64; c.height=48; const g=c.getContext('2d'); g.fillStyle='#2b6'; g.fillRect(0,0,64,48); g.fillStyle='#fff'; g.font='20px sans-serif'; g.fillText('₱',22,32); return c.toDataURL('image/png').split(',')[1]; }),'base64');
   const photo={name:'slip.png',mimeType:'image/png',buffer:png};
-  await page.evaluate(()=>{ S=buildDemo(); save(); UI.go('money'); });
+  await page.evaluate(()=>{ S=buildDemo({money:false}); save(); UI.go('money'); });
   await page.waitForTimeout(300);
   const names=await page.evaluate(()=>S.members.map(m=>m.name));
   // accounts

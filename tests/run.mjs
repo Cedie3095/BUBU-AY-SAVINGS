@@ -13,7 +13,7 @@ const out=path.join(here,'out'); mkdirSync(out,{recursive:true});
 const browser=process.env.PONDO_BROWSER||path.join(process.env.USERPROFILE||process.env.HOME||'','.claude','skills','browser-automation','browser.mjs');
 import {existsSync} from 'fs';
 const NODE=[['fuzz',['fuzz.cjs',app,'9']],['fees-engine',['feechk.cjs',app]],['evidence-engine',['evidence.cjs',app]],['scale',['scale.cjs',app]]];
-const WEB=['e2e','storage','rep','repm','sp','fees','bulk','evidence'];
+const WEB=['e2e','storage','rep','repm','sp','fees','bulk','evidence','brand'];
 const want=process.argv.slice(2);
 const on=n=>!want.length||want.includes(n);
 let failed=0;

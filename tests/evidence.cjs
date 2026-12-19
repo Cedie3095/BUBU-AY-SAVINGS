@@ -6,7 +6,7 @@ const holds=(d,tag)=>{ const c=E.compute(d), B=E.acctBalances(d); ok(sum(B)===c.
 // apply like the app does: on a copy, only keep it if the invariants pass
 const apply=(S,fn)=>{ const d=E.clone(S), before=E.compute(S); fn(d); const c=E.compute(d); const err=E.checkInvariants(d,c,before); if(err) throw new Error(err); return d; };
 
-let S=E.buildDemo(); holds(S,'demo');
+let S=E.buildDemo({money:false}); holds(S,'demo');
 ok(S.txns.every(t=>!t.acct||t.acct==='cash'),'demo entries default to cash box');
 const B0=E.acctBalances(S); ok(B0.cash===E.compute(S).cash+E.compute(S).fbf,'old entries count as Cash box');
 // accounts
@@ -19,7 +19,7 @@ try{ apply(S,d=>E.opAddAccount(d,{name:'gcash',kind:'ewallet'})); fails.push('du
 const cash0=E.acctBalances(S).cash;
 S=apply(S,d=>E.opTransfer(d,{from:'cash',to:b.id,amount:500000,date:td,note:'Deposit'}));
 let B=holds(S,'after transfer'); ok(B.cash===cash0-500000&&B[b.id]===500000,'transfer moves money between accounts');
-ok(E.compute(S).totalSavings===E.compute(E.buildDemo()).totalSavings,'transfer does not change savings');
+ok(E.compute(S).totalSavings===E.compute(E.buildDemo({money:false})).totalSavings,'transfer does not change savings');
 try{ apply(S,d=>E.opTransfer(d,{from:g.id,to:'cash',amount:100,date:td})); fails.push('overdrawn transfer accepted'); }catch(e){ ok(/below ₱0/.test(e.message),'overdraw message: '+e.message); }
 try{ apply(S,d=>E.opTransfer(d,{from:'cash',to:'cash',amount:100,date:td})); fails.push('same-account transfer accepted'); }catch(e){}
 // contribution straight into GCash
@@ -60,12 +60,12 @@ S3.settings.checkEvery='2weeks'; const nx2=E.nextCheckDue(S3); ok(nx2>=E.addDays
 // words & normalize of old data
 ok(E.pesoWords(123450)==='One thousand two hundred thirty-four pesos and 50/100 only',E.pesoWords(123450));
 ok(E.pesoWords(100)==='One peso only',E.pesoWords(100));
-const old=JSON.parse(JSON.stringify(E.buildDemo())); delete old.accounts; delete old.checks; delete old.signoffs; old.seq={m:9,l:9,t:99,d:2};
+const old=JSON.parse(JSON.stringify(E.buildDemo({money:false}))); delete old.accounts; delete old.checks; delete old.signoffs; old.seq={m:9,l:9,t:99,d:2};
 const n=E.normalizeState(old); ok(n.accounts.length===1&&n.seq.r===1&&n.checks.length===0,'old backups get a Cash box');
 holds(n,'normalized old data');
 // random walk
 let seed=7; const R=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}; const pick=a=>a[Math.floor(R()*a.length)];
-let W=E.buildDemo(); W=apply(W,d=>{E.opAddAccount(d,{name:'GCash',kind:'ewallet'});E.opAddAccount(d,{name:'Bank',kind:'bank'});});
+let W=E.buildDemo({money:false}); W=apply(W,d=>{E.opAddAccount(d,{name:'GCash',kind:'ewallet'});E.opAddAccount(d,{name:'Bank',kind:'bank'});});
 let applied=0;
 for(let i=0;i<4000;i++){
   const ids=W.accounts.map(a=>a.id), amt=Math.floor(R()*300000)+100, mem=pick(W.members.filter(x=>x.active));
