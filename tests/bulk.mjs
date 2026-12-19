@@ -6,7 +6,7 @@ export default async function run(page,ui){
   await page.emulateMedia({media:'screen'}); await page.setViewportSize({width:1366,height:900});
   await page.evaluate(()=>{UIS.reportTab='member';UI.go('reports');}); await page.waitForTimeout(400);
   await page.screenshot({path:'b1.png'});
-  await page.getByText("Lock each page with the member's own 6-digit code").click(); await page.waitForTimeout(500);
+  await page.getByText("Lock each page with the member's own code").click(); await page.waitForTimeout(500);
   const codes=await page.evaluate(()=>S.members.filter(m=>m.active).map(m=>[m.name,m.pageCode]));
   await page.screenshot({path:'b2.png'});
   // unselect one

@@ -59,7 +59,7 @@ export default async function run(page){
   const [dl]=await Promise.all([page.waitForEvent('download'), page.getByText('Export CSV',{exact:true}).click()]); log.push(['csv', dl.suggestedFilename()]);
   // settings + pin
   await page.evaluate(()=>UI.go('settings')); await page.fill('#s-rate','2.5'); await page.getByText('Save rules').click(); log.push(['rules',await toast(), await page.evaluate(()=>S.settings.monthlyRate)]);
-  const [bk]=await Promise.all([page.waitForEvent('download'), page.getByText('Download backup',{exact:true}).click()]); const bpath=await bk.path(); log.push(['backup', bk.suggestedFilename()]);
+  const [bk]=await Promise.all([page.waitForEvent('download'), page.getByRole('button',{name:'Download backup'}).click()]); const bpath=await bk.path(); log.push(['backup', bk.suggestedFilename()]);
   await page.getByText('Set admin PIN').click(); await page.fill('#pn-1','1234'); await page.fill('#pn-2','1234'); await foot('Save PIN'); await page.waitForTimeout(1500); log.push(['pin',await toast()]);
   const before=await st();
   await page.reload(); await page.waitForTimeout(200);
